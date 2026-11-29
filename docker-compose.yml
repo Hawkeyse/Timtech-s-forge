@@ -1,0 +1,18 @@
+# The whole platform, with its state on a named volume so `docker compose
+# up -d --build` can replace the container without losing a customer's bots.
+services:
+  timtech:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3000:3000"
+      # The range bots are assigned from. Keep it in step with PORT_RANGE_*.
+      - "26000-26099:26000-26099"
+    volumes:
+      - timtech-data:/app/data
+    # Bots are child processes of this container, so give it room for them.
+    shm_size: 256m
+
+volumes:
+  timtech-data:

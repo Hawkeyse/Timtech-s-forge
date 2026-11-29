@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimTech — Bot hosting for builders, everywhere</title>
+<meta name="description" content="Host Discord, WhatsApp and Telegram bots 24/7. Deploy from Git, live logs, auto-restart, encrypted secrets. From ₵15/month with local and international payment methods.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="TimTech — Bot hosting for builders, everywhere">
+<meta property="og:description" content="Your bot online 24/7. Deploy from Git in about a minute. Pay by mobile money or card.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 100'%3E%3Cpath fill='%23fff' d='M0 0h67v15H16C7.5 15 1.5 8.7 0 1.6Z'/%3E%3Cpath fill='%23fff' d='M64 0h52v11.5C113.5 26 105 34 94 34h-8.5V16H64V0Z'/%3E%3Cpath fill='%23fff' d='M22 22h30v20h-8C34 42 25.5 34.5 23 25.5L22 22Z'/%3E%3Cpath fill='%23fff' d='M68 22h30l-1 3.5C94.5 34.5 86 42 76 42h-8V22Z'/%3E%3Cpath fill='%23fff' d='M43 16h9v62l-4.5 7-4.5-7V16Z'/%3E%3Cpath fill='%23fff' d='M68 16h9v62l-4.5 7L68 78V16Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/theme.css">
+<link rel="stylesheet" href="/assets/css/landing.css">
+</head>
+<body>
+
+<!-- ─────────────────────────── nav ─────────────────────────── -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="TimTech home">
+      <span data-logo="24"></span>
+      <span class="brand-name">TimTech</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#platform">Platform</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#compare">Compare</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-icon nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
+        <span data-icon="menu" data-size="18"></span>
+      </button>
+      <a class="btn btn-ghost btn-sm" href="/login" data-auth="out">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="/register" data-auth="out">Get started</a>
+      <a class="btn btn-primary btn-sm hidden" href="/app" data-auth="in">
+        Dashboard <span data-icon="arrowRight" data-size="15"></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ─────────────────────────── hero ─────────────────────────── -->
+<section class="hero" id="hero">
+  <div class="bg-scan" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 class="rise rise-1 display">
+        <span class="line">Your bot stays online.</span>
+        <span class="line dim-line">You go to sleep.</span>
+      </h1>
+
+      <p class="lead rise rise-2">
+        TimTech runs Discord, WhatsApp and Telegram bots around the clock — upload a
+        ZIP or connect a repository, and a supervisor restarts them the moment they
+        fall over. From <strong>₵15/month</strong>, with mobile money or card.
+      </p>
+
+      <div class="hero-cta rise rise-3">
+        <a class="btn btn-primary btn-lg" href="/register">
+          <span data-icon="rocket" data-size="17"></span> Start hosting
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#pricing">See pricing</a>
+      </div>
+
+      <div class="hero-proof rise rise-4">
+        <div>
+          <b><span data-icon="clock" data-size="16"></span> <span class="count">60</span>s</b>
+          <span class="tiny faint">Git to live</span>
+        </div>
+        <div>
+          <b><span data-icon="restart" data-size="16"></span> Auto</b>
+          <span class="tiny faint">restart on crash</span>
+        </div>
+        <div>
+          <b><span data-icon="card" data-size="16"></span> Local</b>
+          <span class="tiny faint">payment methods</span>
+        </div>
+        <div>
+          <b><span data-icon="ticket" data-size="16"></span> ₵10</b>
+          <span class="tiny faint">7-day trial</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- The mark itself, in three dimensions. The flat logo underneath is
+         what a visitor sees if WebGL is unavailable or motion is reduced. -->
+    <div class="hero-mark rise rise-3" id="heroMark" aria-hidden="true">
+      <span class="hero-mark-flat" data-logo="132"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── the deploy, replayed ─────────────────────── -->
+<section class="section reveal" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head center">
+      <h2>From your machine to online, in about a minute.</h2>
+      <p class="lead">Every line of this is what the real console prints.</p>
+    </div>
+
+    <div class="console-mock" aria-hidden="true">
+      <div class="console-bar">
+        <div class="console-lights"><i></i><i></i><i></i></div>
+        <span class="console-title">
+          <span data-icon="terminal" data-size="14"></span> music-bot · console
+        </span>
+        <span class="chip chip-outline" style="margin-left:auto">
+          <span class="dot dot-running"></span> running
+        </span>
+      </div>
+      <div class="console-body" id="consoleDemo"></div>
+      <div class="console-stats">
+        <div><span class="tiny faint"><span data-icon="memory" data-size="12"></span> MEMORY</span><b id="statMem">184 MB</b></div>
+        <div><span class="tiny faint"><span data-icon="cpu" data-size="12"></span> CPU</span><b id="statCpu">2.4%</b></div>
+        <div><span class="tiny faint"><span data-icon="clock" data-size="12"></span> UPTIME</span><b id="statUp">12d 04h</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── platform strip ─────────────────────── -->
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <p class="center small faint" style="margin-bottom:18px">Anything that runs on Node.js or Python</p>
+    <div class="platform-strip">
+      <div class="platform-pill"><span data-icon="discord" data-size="16"></span> Discord.js</div>
+      <div class="platform-pill"><span data-icon="whatsapp" data-size="16"></span> WhatsApp (Baileys)</div>
+      <div class="platform-pill"><span data-icon="telegram" data-size="16"></span> Telegram</div>
+      <div class="platform-pill"><span data-icon="code" data-size="16"></span> Python bots</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── features ─────────────────────── -->
+<section class="section reveal reveal-stagger" id="platform">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The platform</span>
+      <h2>Everything a bot needs, nothing it doesn't</h2>
+      <p class="lead">No Linux tutorials, no process-manager configs, no 3am SSH sessions. Point us at your repository and get on with building.</p>
+    </div>
+
+    <div class="features">
+      <article class="feature feature-wide spotlight">
+        <div class="feature-icon"><span data-icon="terminal" data-size="19"></span></div>
+        <h3>Live console, streamed</h3>
+        <p>Logs arrive over a WebSocket the instant they're printed — stdout, stderr and platform events in one place. Filter them, clear them, scroll back through history. When something breaks you see <em>why</em>, not just that it did.</p>
+      </article>
+
+      <article class="feature spotlight">
+        <div class="feature-icon"><span data-icon="restart" data-size="19"></span></div>
+        <h3>Auto-restart that thinks</h3>
+        <p>Crashes are retried with exponential backoff. If a bot crash-loops we stop and tell you, instead of burning your CPU quota all night.</p>
+      </article>
+
+      <article class="feature spotlight">
+        <div class="feature-icon"><span data-icon="git" data-size="19"></span></div>
+        <h3>Deploy from Git</h3>
+        <p>Paste a repository URL, pick a branch. We clone, install dependencies and work out your start command — the whole build streams into your console.</p>
+      </article>
+
+      <article class="feature spotlight">
+        <div class="feature-icon"><span data-icon="lock" data-size="19"></span></div>
+        <h3>Encrypted secrets</h3>
+        <p>Tokens are AES-256-GCM encrypted at rest and masked in the interface. Paste a whole <span class="mono">.env</span> file and we import every line.</p>
+      </article>
+
+      <article class="feature spotlight">
+        <div class="feature-icon"><span data-icon="activity" data-size="19"></span></div>
+        <h3>Real monitoring</h3>
+        <p>CPU and memory sampled every ten seconds across the whole process tree, uptime tracked through restarts, and a full history of every start, stop and crash.</p>
+      </article>
+
+      <article class="feature spotlight">
+        <div class="feature-icon"><span data-icon="folder" data-size="19"></span></div>
+        <h3>Edit files in the browser</h3>
+        <p>Fix a typo without a redeploy. Browse your workspace, open a file, save, restart. Sandboxed to your bot — nothing outside it is reachable.</p>
+      </article>
+
+      <article class="feature feature-wide spotlight">
+        <div class="feature-icon"><span data-icon="globe" data-size="19"></span></div>
+        <h3>Priced for wherever you build</h3>
+        <p>Mobile money, bank cards and international payments, with prices shown in your currency. Rates start at ₵15/month — around $1 — because hosting a small bot should not cost more than the coffee you wrote it over.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── how it works ─────────────────────── -->
+<section class="section reveal reveal-stagger" id="how">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow">How it works</span>
+      <h2>Three steps, about a minute</h2>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <div class="step-num">1</div>
+        <h3>Pick a plan</h3>
+        <p>Start on the ₵10 trial or go straight to Starter. Pay however you normally pay — your account is ready immediately.</p>
+      </article>
+      <article class="step">
+        <div class="step-num">2</div>
+        <h3>Point at your repository</h3>
+        <p>Give us a Git URL and a branch, then add your tokens as environment variables. We handle <code>npm install</code>.</p>
+      </article>
+      <article class="step">
+        <div class="step-num">3</div>
+        <h3>Hit start</h3>
+        <p>Watch the console light up. From then on it stays up — through crashes, through reboots, through the night.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── pricing ─────────────────────── -->
+<section class="section reveal" id="pricing">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow">Pricing</span>
+      <h2>Straightforward, everywhere</h2>
+      <p class="lead">Every plan includes 24/7 uptime, auto-restart, live logs and encrypted environment variables. Pay longer, pay less.</p>
+    </div>
+
+    <div class="pricing-controls">
+      <div class="pricing-bar">
+        <div class="segmented" id="cycleToggle" role="tablist" aria-label="Billing period"></div>
+        <label class="sr-only" for="currencySelect">Display currency</label>
+        <select class="select" id="currencySelect" style="width:auto;padding-block:8px"></select>
+      </div>
+      <p class="save-note" id="saveNote"></p>
+    </div>
+
+    <div class="plans" id="planGrid" aria-live="polite">
+      <div class="plan skeleton" style="height:430px"></div>
+      <div class="plan skeleton" style="height:430px"></div>
+      <div class="plan skeleton" style="height:430px"></div>
+      <div class="plan skeleton" style="height:430px"></div>
+    </div>
+
+    <div class="trial-banner" id="trialBanner"></div>
+    <p class="currency-note" id="currencyNote"></p>
+  </div>
+</section>
+
+<!-- ─────────────────────── compare ─────────────────────── -->
+<section class="section reveal" id="compare">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow">Side by side</span>
+      <h2>The full comparison</h2>
+    </div>
+    <div class="table-scroll">
+      <table class="compare" id="compareTable"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── faq ─────────────────────── -->
+<section class="section reveal" id="faq">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow">Questions</span>
+      <h2>Straight answers</h2>
+    </div>
+
+    <div class="faq">
+      <details open>
+        <summary>What can I host here?</summary>
+        <p>Any Node.js or Python program that runs continuously — Discord.js bots, WhatsApp bots built on Baileys, Telegram bots, scrapers, schedulers, small APIs. If it starts with <span class="mono">npm start</span> or <span class="mono">python main.py</span>, it runs here.</p>
+      </details>
+      <details>
+        <summary>Can I use this outside Ghana?</summary>
+        <p>Yes — TimTech is used by builders anywhere. Prices are displayed in your currency and settled in Ghana cedis, which keeps the rate low for everyone. Checkout supports mobile money across several African markets plus international bank cards, so you do not need a local account to pay.</p>
+      </details>
+      <details>
+        <summary>How do I pay? Do I need a card?</summary>
+        <p>Not necessarily. Checkout runs through Paystack, which accepts mobile money (MTN, Telecel, AirtelTigo, M-Pesa where available) as well as Visa, Mastercard and Verve. Whatever you choose, the amount billed is the cedi price shown on the plan.</p>
+      </details>
+      <details>
+        <summary>What happens when my bot crashes?</summary>
+        <p>The supervisor restarts it automatically, waiting a little longer after each attempt. If it crashes more than eight times in five minutes we stop retrying, mark it as crash-looping and notify you — because restarting broken code forever helps nobody.</p>
+      </details>
+      <details>
+        <summary>Is my bot token safe?</summary>
+        <p>Environment variables are encrypted with AES-256-GCM before they touch the disk, and the dashboard masks them by default. They are decrypted only in memory, at the moment your process starts, and your bot runs with a deliberately minimal environment rather than inheriting the host's.</p>
+      </details>
+      <details>
+        <summary>Can I upgrade or downgrade later?</summary>
+        <p>Any time. Upgrades apply immediately and your remaining time carries across. Renewing the same plan extends your expiry date rather than resetting it.</p>
+      </details>
+      <details>
+        <summary>What happens if I stop paying?</summary>
+        <p>Your bots stop, but nothing is deleted. Your code, files and environment variables sit exactly where you left them, and everything starts again the moment you renew.</p>
+      </details>
+      <details>
+        <summary>Do you support private repositories?</summary>
+        <p>Public HTTPS repositories from GitHub, GitLab and Bitbucket work out of the box. For a private repository, upload your code and edit it through the built-in file manager, or talk to us about deploy keys.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── cta ─────────────────────── -->
+<section class="section reveal">
+  <div class="wrap">
+    <div class="cta-panel">
+      <span class="eyebrow">Ready when you are</span>
+      <h2>Get your bot online tonight</h2>
+      <p class="lead" style="max-width:46ch">Try everything for a week for ₵10. If it's not for you, walk away — no card stored, nothing to cancel.</p>
+      <div class="hero-cta" style="justify-content:center">
+        <a class="btn btn-primary btn-lg" href="/register">
+          <span data-icon="ticket" data-size="17"></span> Start the trial
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#pricing">Compare plans</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ─────────────────────── footer ─────────────────────── -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a class="brand" href="/">
+          <span data-logo="22"></span>
+          <span class="brand-name">TimTech</span>
+        </a>
+        <p class="small dim" style="max-width:30ch">Bot hosting for the people building on the other side of the world from the data centre.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#platform">Platform</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#how">How it works</a>
+        <a href="/app">Dashboard</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#faq">FAQ</a>
+        <a id="footerWhatsapp" href="#"><span data-icon="chat" data-size="15"></span> WhatsApp</a>
+        <a id="footerEmail" href="#"><span data-icon="mail" data-size="15"></span> Email support</a>
+        <a href="/api/health"><span data-icon="activity" data-size="15"></span> Service status</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="/login">Sign in</a>
+        <a href="/register">Create account</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> TimTech. All rights reserved.</span>
+      <span>Payments secured by Paystack · Prices settled in GHS</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/js/landing.js"></script>
+</body>
+</html>

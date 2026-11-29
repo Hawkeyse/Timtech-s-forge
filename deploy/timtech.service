@@ -1,0 +1,49 @@
+# Bare-VPS install, no Docker.
+#
+#   sudo cp deploy/timtech.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now timtech
+#
+# Runs as its own unprivileged user, which matters here: this process spawns
+# customer code, and that code should never be able to touch the rest of the
+# machine.
+
+[Unit]
+Description=TimTech bot hosting
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=timtech
+Group=timtech
+WorkingDirectory=/opt/timtech
+EnvironmentFile=/opt/timtech/.env
+ExecStart=/usr/bin/node src/server.js
+
+Restart=always
+RestartSec=3
+
+# The supervisor spawns bots; killing only the main process would orphan them.
+KillMode=control-group
+TimeoutStopSec=30
+
+# Customer code runs under this unit, so lock down what it can reach.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/timtech/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+# Bots are not trusted code — cap what one runaway can consume.
+LimitNOFILE=65535
+TasksMax=2048
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=timtech
+
+[Install]
+WantedBy=multi-user.target

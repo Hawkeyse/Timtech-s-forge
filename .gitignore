@@ -1,0 +1,12 @@
+node_modules
+data
+*.log
+.DS_Store
+
+# Real secrets never get committed; the template always does.
+.env
+.env.local
+!.env.example
+
+# Scratch files from local debugging
+_*.mjs

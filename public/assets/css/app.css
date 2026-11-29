@@ -1,0 +1,697 @@
+/* ==========================================================================
+   TimTech — dashboard
+   ========================================================================== */
+
+.shell { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+@media (max-width: 1000px) { .shell { grid-template-columns: 1fr; } }
+
+/* ── sidebar ──────────────────────────────────────────────────────────── */
+
+.side {
+  position: sticky; top: 0; height: 100vh;
+  display: grid; grid-template-rows: auto 1fr auto; gap: 8px;
+  padding: 18px 13px;
+  background: var(--bg-soft);
+  border-right: 1px solid var(--line);
+  z-index: 60;
+}
+@media (max-width: 1000px) {
+  .side {
+    position: fixed; inset: 0 auto 0 0; width: 264px; height: 100dvh;
+    transform: translateX(-102%); transition: transform 0.26s var(--ease);
+    box-shadow: var(--shadow-lg); background: var(--surface);
+  }
+  .side.open { transform: none; }
+  .side-scrim { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(3px); }
+}
+
+.side-brand { display: flex; align-items: center; gap: 11px; padding: 6px 10px 14px; font-weight: 600; letter-spacing: -0.03em; }
+
+.side-nav { display: grid; gap: 2px; align-content: start; overflow-y: auto; }
+.side-section { padding: 16px 12px 6px; font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-ghost); font-weight: 600; }
+
+.side-link {
+  display: flex; align-items: center; gap: 11px;
+  padding: 9px 12px; border-radius: 9px;
+  color: var(--text-faint); font-weight: 500; font-size: 0.9rem;
+  cursor: pointer; border: 1px solid transparent;
+  background: transparent; text-align: left; width: 100%;
+  transition: background var(--speed), color var(--speed), border-color var(--speed);
+}
+.side-link:hover { background: var(--surface-2); color: var(--text); }
+.side-link.active { background: var(--surface-3); color: var(--text); border-color: var(--line); }
+.side-badge {
+  margin-left: auto; font-size: 0.7rem; font-family: var(--mono);
+  padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-faint);
+}
+
+.side-foot { display: grid; gap: 9px; padding: 12px 5px 4px; border-top: 1px solid var(--line); }
+
+.plan-card {
+  padding: 13px 14px; border-radius: var(--r);
+  border: 1px solid var(--line); background: var(--surface);
+  display: grid; gap: 10px;
+  transition: border-color var(--speed);
+}
+.plan-card:hover { border-color: var(--line-strong); }
+.meter { height: 3px; border-radius: 99px; background: var(--surface-4); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 99px; background: var(--hi); transition: width 0.5s var(--ease); }
+.meter.warn i { background: repeating-linear-gradient(90deg, #fff 0 4px, #666 4px 8px); }
+
+/* ── topbar ───────────────────────────────────────────────────────────── */
+
+.main { min-width: 0; display: grid; grid-template-rows: auto 1fr; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 11px;
+  padding: 12px clamp(16px, 3vw, 30px);
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar h1 { font-size: 1.08rem; font-weight: 600; }
+.burger { display: none; }
+@media (max-width: 1000px) { .burger { display: inline-flex; } }
+
+.view { padding: clamp(18px, 3vw, 30px) clamp(16px, 3vw, 30px) 64px; display: grid; gap: 20px; align-content: start; }
+
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.page-head h2 { font-size: 1.45rem; }
+
+/* ── notifications ────────────────────────────────────────────────────── */
+
+.bell { position: relative; }
+.bell-dot {
+  position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--hi); border: 2px solid var(--bg); box-sizing: content-box;
+}
+.popover {
+  position: absolute; top: calc(100% + 10px); right: 0; width: min(360px, calc(100vw - 30px));
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg); z-index: 70; overflow: hidden;
+  animation: modal-in 0.18s var(--ease);
+}
+.popover-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.popover-list { max-height: 380px; overflow-y: auto; }
+.notif { display: flex; gap: 11px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+.notif:last-child { border-bottom: 0; }
+.notif.unread { background: var(--surface-2); }
+.notif-ico { flex: none; margin-top: 2px; color: var(--text-dim); }
+
+/* ── stat tiles ───────────────────────────────────────────────────────── */
+
+.tiles { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; grid-template-columns: repeat(auto-fit, minmax(172px, 1fr)); }
+.tile { padding: 17px 18px; background: var(--bg); display: grid; gap: 5px; align-content: start; transition: background var(--speed); }
+.tile:hover { background: var(--surface); }
+.tile-label { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.11em; color: var(--text-ghost); font-weight: 600; display: flex; align-items: center; gap: 7px; }
+.tile-value { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; }
+.tile-sub { font-size: 0.79rem; color: var(--text-faint); }
+
+/* ── bot cards ────────────────────────────────────────────────────────── */
+
+.bot-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+
+.bot-card {
+  display: grid; gap: 15px; align-content: start;
+  padding: 19px; border-radius: var(--r-lg);
+  border: 1px solid var(--line); background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--speed), transform var(--speed) var(--ease), background var(--speed);
+}
+.bot-card:hover { border-color: var(--line-strong); transform: translateY(-2px); background: var(--surface-2); }
+
+.bot-top { display: flex; gap: 13px; align-items: flex-start; }
+.bot-avatar {
+  width: 40px; height: 40px; border-radius: 11px; flex: none;
+  display: grid; place-items: center; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+}
+.bot-avatar-sm { width: 32px; height: 32px; border-radius: 9px; }
+
+/* Avatar artwork is illustrative, not iconographic: it keeps its own colour
+   and is never inverted the way the line-icon PNGs are. */
+.avatar-img { display: block; object-fit: contain; }
+.avatar-line { filter: invert(1); opacity: 0.88; }
+
+.bot-row {
+  padding: 11px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+  transition: opacity var(--speed);
+}
+.bot-row:last-child { border-bottom: 0; }
+.bot-row:hover { opacity: 0.78; }
+
+.bot-meta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-ghost); flex: none; }
+.bot-name { font-weight: 600; font-size: 0.98rem; letter-spacing: -0.015em; }
+.bot-meta { font-size: 0.78rem; color: var(--text-faint); display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.bot-meta a { color: var(--text-dim); display: inline-flex; align-items: center; gap: 5px; }
+.bot-meta a:hover { color: var(--text); }
+
+.bot-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 12px 0; border-block: 1px solid var(--line); }
+.bot-stats div { display: grid; gap: 2px; }
+.bot-stats span { font-size: 0.66rem; color: var(--text-ghost); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+.bot-stats b { font-size: 0.92rem; font-family: var(--mono); font-weight: 500; }
+
+.bot-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+/* ── bot detail ───────────────────────────────────────────────────────── */
+
+.detail-head { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap; }
+.detail-avatar {
+  width: 54px; height: 54px; border-radius: 15px; flex: none;
+  display: grid; place-items: center; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+}
+
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab {
+  padding: 11px 15px; border: 0; background: transparent; cursor: pointer;
+  color: var(--text-faint); font-weight: 550; font-size: 0.88rem; white-space: nowrap;
+  border-bottom: 1.5px solid transparent; margin-bottom: -1px;
+  transition: color var(--speed), border-color var(--speed);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected='true'] { color: var(--text); border-bottom-color: var(--hi); }
+
+/* ── console ──────────────────────────────────────────────────────────── */
+
+.console {
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--bg); overflow: hidden;
+  display: grid; grid-template-rows: auto 1fr;
+}
+.console-toolbar {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  padding: 9px 12px; border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.console-out {
+  height: min(58vh, 560px); overflow-y: auto;
+  padding: 12px 14px;
+  font-family: var(--mono); font-size: 0.77rem; line-height: 1.75;
+  white-space: pre-wrap; word-break: break-word;
+  color: var(--text-dim);
+}
+.log-line { display: flex; gap: 12px; padding: 1px 0; border-radius: 3px; }
+.log-line:hover { background: var(--surface-2); }
+.log-time { color: var(--text-ghost); flex: none; user-select: none; }
+.log-msg { flex: 1; min-width: 0; }
+.log-stdout .log-msg { color: var(--text-dim); }
+.log-stderr .log-msg { color: var(--text); }
+.log-stderr { border-left: 2px solid var(--line-bright); padding-left: 8px; margin-left: -10px; }
+.log-system .log-msg { color: var(--text); font-weight: 500; }
+.log-line.match { background: var(--hi); color: var(--ink-invert); }
+.log-line.match .log-msg, .log-line.match .log-time { color: var(--ink-invert); }
+
+.console-search { width: 186px; padding: 6px 11px; font-size: 0.82rem; }
+.live-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-faint); }
+
+/* ── env table ────────────────────────────────────────────────────────── */
+
+.env-row {
+  display: grid; grid-template-columns: minmax(140px, 1fr) 2fr auto; gap: 12px; align-items: center;
+  padding: 11px 15px; border-bottom: 1px solid var(--line);
+}
+.env-row:last-child { border-bottom: 0; }
+.env-row:hover { background: var(--surface-2); }
+.env-key { font-family: var(--mono); font-size: 0.82rem; font-weight: 500; color: var(--text); }
+.env-val { font-family: var(--mono); font-size: 0.81rem; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 660px) { .env-row { grid-template-columns: 1fr auto; } .env-val { grid-column: 1 / -1; } }
+
+/* ── file browser ─────────────────────────────────────────────────────── */
+
+.files { display: grid; grid-template-columns: minmax(210px, 278px) 1fr; gap: 14px; align-items: start; }
+@media (max-width: 840px) { .files { grid-template-columns: 1fr; } }
+
+.file-tree { padding: 10px; max-height: 540px; overflow-y: auto; }
+
+.file-crumb {
+  display: flex; align-items: center; gap: 7px;
+  padding: 5px 11px 9px;
+  font-size: 0.72rem; color: var(--text-ghost);
+  border-bottom: 1px solid var(--line); margin-bottom: 6px;
+}
+.file-crumb .ico { color: var(--text-ghost); }
+
+.file-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 11px; border-radius: 8px; cursor: pointer;
+  font-size: 0.85rem; color: var(--text-dim);
+  transition: background var(--speed), color var(--speed);
+}
+.file-row:hover { background: var(--surface-2); color: var(--text); }
+.file-row:focus-visible { outline: 2px solid var(--hi); outline-offset: -2px; }
+.file-row.active { background: var(--hi); color: var(--ink-invert); }
+.file-row .ico { color: var(--text-faint); }
+.file-row.active .ico { color: var(--ink-invert); }
+.file-up { color: var(--text-faint); }
+.file-size { font-size: 0.72rem; color: var(--text-ghost); font-family: var(--mono); }
+.file-row.active .file-size { color: rgba(0, 0, 0, 0.55); }
+
+/* ── row actions ──────────────────────────────────────────────────────── */
+
+/* Hidden until the row is hovered or something inside it has focus, so a
+   long list reads as filenames rather than as a column of buttons. Kept in
+   the layout (not display:none) so rows never shift as you move down them. */
+.file-actions { display: flex; gap: 4px; margin-left: 2px; opacity: 0; transition: opacity var(--speed); }
+.file-row:hover .file-actions,
+.file-row:focus-within .file-actions,
+.file-row:focus-visible .file-actions { opacity: 1; }
+
+/* Touch has no hover, so there the actions are simply always visible. */
+@media (hover: none) {
+  .file-actions { opacity: 1; }
+}
+
+.icon-btn {
+  display: grid; place-items: center;
+  width: 24px; height: 24px; padding: 0;
+  border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--text-faint); cursor: pointer;
+  transition: background var(--speed), color var(--speed), border-color var(--speed);
+}
+.icon-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--line); }
+.icon-btn.danger:hover { background: var(--hi); color: var(--ink-invert); border-color: var(--hi); }
+.icon-btn.danger:hover .ico-img { filter: none; opacity: 0.9; }
+.file-row.active .icon-btn { color: rgba(0, 0, 0, 0.5); }
+.file-row.active .icon-btn:hover { background: rgba(0, 0, 0, 0.12); color: #000; border-color: transparent; }
+
+/* ── selection mode ───────────────────────────────────────────────────── */
+
+.file-check {
+  width: 15px; height: 15px; flex: none;
+  display: grid; place-items: center;
+  border: 1.5px solid var(--line-bright); border-radius: 4px;
+  color: var(--ink-invert);
+}
+.file-check.is-on { background: var(--hi); border-color: var(--hi); }
+.file-check.is-on .ico-img { filter: none; }
+.file-row.selected { background: var(--surface-3); color: var(--text); }
+
+.editor {
+  width: 100%; min-height: 430px;
+  padding: 14px 16px; border-radius: var(--r);
+  background: var(--bg); border: 1px solid var(--line-strong);
+  font-family: var(--mono); font-size: 0.81rem; line-height: 1.7;
+  resize: vertical; tab-size: 2;
+}
+
+/* ── charts ───────────────────────────────────────────────────────────── */
+
+.chart { width: 100%; display: block; overflow: visible; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-line { fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.chart-area { opacity: 0.1; }
+
+/* ── timeline ─────────────────────────────────────────────────────────── */
+
+.timeline { display: grid; }
+.tl-item { display: flex; gap: 13px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.tl-item:last-child { border-bottom: 0; }
+.tl-ico { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--text-faint); flex: none; }
+
+/* ── billing ──────────────────────────────────────────────────────────── */
+
+.plan-picker { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(202px, 1fr)); }
+.plan-option {
+  position: relative; text-align: left; cursor: pointer;
+  padding: 16px; border-radius: var(--r-lg);
+  border: 1px solid var(--line); background: var(--surface);
+  display: grid; gap: 8px; align-content: start; color: var(--text);
+  transition: border-color var(--speed), background var(--speed), transform var(--speed) var(--ease);
+}
+.plan-option:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.plan-option[aria-pressed='true'] { border-color: var(--hi); background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--hi); }
+.plan-option[aria-pressed='true']::after {
+  content: ''; position: absolute; top: 13px; right: 13px;
+  width: 16px; height: 16px; border-radius: 50%; background: var(--hi);
+  box-shadow: inset 0 0 0 2px #000, inset 0 0 0 5px #fff;
+}
+.plan-option.current { border-style: dashed; }
+
+.invoice-row {
+  display: grid; grid-template-columns: auto 1fr auto auto; gap: 13px; align-items: center;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+}
+.invoice-row:last-child { border-bottom: 0; }
+.invoice-row .ico { color: var(--text-faint); }
+@media (max-width: 640px) { .invoice-row { grid-template-columns: auto 1fr; } }
+
+/* ── admin ────────────────────────────────────────────────────────────── */
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 640px; }
+.data-table th, .data-table td { padding: 11px 15px; text-align: left; border-bottom: 1px solid var(--line); }
+.data-table thead th { background: var(--surface-2); font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.11em; color: var(--text-ghost); font-weight: 600; }
+.data-table tbody tr:hover { background: var(--surface-2); }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+
+/* ── misc ─────────────────────────────────────────────────────────────── */
+
+.avatar-btn {
+  width: 34px; height: 34px; border-radius: 9px; flex: none;
+  display: grid; place-items: center; overflow: hidden; padding: 0;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text); cursor: pointer;
+  transition: border-color var(--speed);
+}
+.avatar-btn:hover { border-color: var(--line-bright); }
+.kbd { font-family: var(--mono); font-size: 0.71rem; padding: 2px 6px; border-radius: 4px; background: var(--surface-3); border: 1px solid var(--line-strong); color: var(--text-dim); }
+
+/* ── avatar picker ────────────────────────────────────────────────────── */
+
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+
+.avatar-option {
+  display: grid; gap: 6px; justify-items: center;
+  padding: 10px 6px 8px;
+  border-radius: var(--r); border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--text-faint);
+  cursor: pointer; text-align: center;
+  transition: border-color var(--speed), background var(--speed), color var(--speed), transform var(--speed) var(--ease);
+}
+.avatar-option img { width: 34px; height: 34px; object-fit: contain; }
+.avatar-option .avatar-name {
+  font-size: 0.68rem; font-weight: 550; letter-spacing: 0.02em;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.avatar-option:hover:not(:disabled) { border-color: var(--line-bright); background: var(--surface-3); transform: translateY(-1px); }
+
+/* The chosen avatar is marked by a bright ring, not a fill — a fill would
+   sit behind the artwork and fight it. */
+.avatar-option[aria-checked='true'] {
+  border-color: var(--hi); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--hi);
+}
+
+/* Locked: the plan does not include the choice, so the unavailable tiles
+   stay visible but plainly out of reach. */
+.avatar-option:disabled { opacity: 0.32; cursor: not-allowed; filter: grayscale(1); }
+.avatar-grid.is-locked .avatar-option[aria-checked='true'] { cursor: default; }
+
+/* ── choice row: mutually exclusive pills (platform, runtime) ─────────── */
+
+.choice-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.choice {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--text-dim); font-size: 0.85rem; font-weight: 550;
+  cursor: pointer; white-space: nowrap;
+  transition: border-color var(--speed), background var(--speed), color var(--speed);
+}
+.choice:hover { border-color: var(--line-bright); color: var(--text); }
+.choice.is-on { background: var(--hi); border-color: var(--hi); color: var(--ink-invert); font-weight: 600; }
+
+/* ── upload dropzone ──────────────────────────────────────────────────── */
+
+.dropzone {
+  display: grid; justify-items: center; gap: 14px;
+  padding: 38px 24px;
+  border: 1.5px dashed var(--line-strong); border-radius: var(--r-lg);
+  background: var(--surface); cursor: pointer;
+  transition: border-color var(--speed), background var(--speed);
+}
+.dropzone:hover { border-color: var(--line-bright); background: var(--surface-2); }
+
+/* The drag state has to be unmistakable — you are holding a file over it. */
+.dropzone.is-over {
+  border-color: var(--hi); border-style: solid; background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hi);
+}
+.dropzone.is-busy { cursor: progress; border-style: solid; }
+.dropzone.is-busy:hover { background: var(--surface); }
+
+.dropzone-compact {
+  padding: 12px 14px; justify-items: stretch; gap: 9px;
+  border-width: 1px; border-radius: var(--r);
+}
+.dropzone-compact .row { width: 100%; }
+
+.dropzone .meter { width: 100%; }
+.dropzone p:empty { display: none; }
+
+/* ── source picker (upload vs git) ────────────────────────────────────── */
+
+.source-option {
+  display: grid; gap: 3px; text-align: left;
+  padding: 13px 15px; flex: 1 1 200px;
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--surface-2); color: var(--text-dim);
+  cursor: pointer;
+  transition: border-color var(--speed), background var(--speed), color var(--speed);
+}
+.source-option:hover { border-color: var(--line-bright); color: var(--text); }
+.source-option.is-on {
+  border-color: var(--hi); color: var(--text); background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--hi);
+}
+
+/* ── billing: one row per bot ─────────────────────────────────────────── */
+
+.billing-row {
+  display: flex; align-items: center; gap: 13px; flex-wrap: wrap;
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+}
+.billing-row:hover { background: var(--surface-2); }
+
+/* A bot with no plan is not an error, but it is not finished either. */
+.bot-card.is-unpaid { border-style: dashed; }
+.bot-card.is-unpaid .bot-avatar { opacity: 0.55; }
+
+@media (max-width: 560px) {
+  .billing-row { gap: 9px; }
+  .billing-row .btn { width: 100%; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Motion
+   The dashboard is a tool people work in, so it gets far less of this than
+   the marketing site: enough to make changes legible, never enough to make
+   somebody wait. Everything here is short, and nothing loops except the two
+   things that genuinely indicate live state (the running dot, the shimmer).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* A very faint version of the site's grid, so the app shares its character
+   without competing with the content sitting on it. */
+.shell::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 120% 80% at 70% 0%, #000 5%, transparent 70%);
+}
+
+/* Each route arrives rather than blinking into place. Short — 0.26s — because
+   this fires on every navigation, and anything longer starts to feel slow. */
+.view > * { animation: view-in 0.26s var(--ease) both; }
+@keyframes view-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Bot cards land one after another, which makes it obvious how many there
+   are. Capped at six so a long list does not turn into a queue. */
+.bot-card { animation: card-in 0.34s var(--ease) both; }
+.bot-card:nth-child(1) { animation-delay: 0.02s; }
+.bot-card:nth-child(2) { animation-delay: 0.06s; }
+.bot-card:nth-child(3) { animation-delay: 0.1s; }
+.bot-card:nth-child(4) { animation-delay: 0.14s; }
+.bot-card:nth-child(5) { animation-delay: 0.18s; }
+.bot-card:nth-child(n+6) { animation-delay: 0.22s; }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(0.995); } }
+
+/* The tiles read as one instrument panel, so they light up together. */
+.tile { animation: fade-in 0.4s var(--ease) both; }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Console output should arrive like output, not like a repaint. */
+.log-line { animation: log-in 0.18s var(--ease); }
+@keyframes log-in { from { opacity: 0; transform: translateX(-4px); } }
+
+/* A deploying bot is doing something, and the card should say so. */
+.bot-card:has(.dot-deploying) { border-color: var(--line-strong); }
+
+/* Drag feedback already exists on the dropzone; this is the pulse that makes
+   an in-progress upload obviously in-progress. */
+.dropzone.is-busy .meter i { animation: meter-pulse 1.6s ease-in-out infinite; }
+@keyframes meter-pulse { 50% { opacity: 0.55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .view > *, .bot-card, .tile, .log-line { animation: none; }
+  .shell::before { display: none; }
+  .dropzone.is-busy .meter i { animation: none; }
+}
+
+/* ── rename, in place ─────────────────────────────────────────────────── */
+
+/* Sized to sit exactly where the filename was, so the row does not jump when
+   it turns into a field. */
+.file-rename {
+  flex: 1; min-width: 0;
+  padding: 2px 6px; margin: -2px 0;
+  border: 1px solid var(--hi); border-radius: 5px;
+  background: var(--bg); color: var(--text);
+  font: inherit; font-size: 0.85rem;
+  outline: none;
+}
+.file-rename:disabled { opacity: 0.6; }
+
+/* ── drag to move ─────────────────────────────────────────────────────── */
+
+.file-row[draggable='true'] { cursor: grab; }
+.file-row.is-dragging { opacity: 0.4; cursor: grabbing; }
+
+/* The folder about to receive the drop is outlined, not filled — a fill
+   would read as "selected", which is a different idea. */
+.file-row.is-drop {
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1.5px var(--hi);
+  color: var(--text);
+}
+.file-row.is-drop .ico { color: var(--text); }
+
+/* ── move picker ──────────────────────────────────────────────────────── */
+
+.move-list {
+  display: grid; gap: 2px;
+  max-height: 320px; overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--bg-soft);
+}
+
+.move-option {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 11px; border: 0; border-radius: 7px;
+  background: transparent; color: var(--text-dim);
+  font-size: 0.85rem; text-align: left; cursor: pointer;
+  transition: background var(--speed), color var(--speed);
+}
+.move-option:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.move-option.is-on { background: var(--hi); color: var(--ink-invert); }
+.move-option.is-on .ico { color: var(--ink-invert); }
+.move-option.is-on .ico-img { filter: none; opacity: 0.9; }
+.move-option:disabled { opacity: 0.32; cursor: not-allowed; }
+.move-option .truncate { flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .file-row.is-dragging { opacity: 1; }
+}
+
+/* ── archive format badges ────────────────────────────────────────────── */
+
+.format-badges { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+.format-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em;
+  color: var(--text-dim);
+  transition: border-color var(--speed), color var(--speed);
+}
+.format-badge:hover { border-color: var(--line-bright); color: var(--text); }
+
+/* A format this host cannot open is shown struck through rather than hidden,
+   so the absence is explained instead of mysterious. */
+.format-badge.is-off { opacity: 0.34; text-decoration: line-through; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Startup, packages, network
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── runtime picker ───────────────────────────────────────────────────── */
+
+.runtime-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+
+.runtime-option {
+  display: grid; gap: 4px; justify-items: start;
+  padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--surface-2); color: var(--text-dim);
+  cursor: pointer; text-align: left;
+  transition: border-color var(--speed), background var(--speed), color var(--speed), transform var(--speed) var(--ease);
+}
+.runtime-option:hover:not(:disabled) { border-color: var(--line-bright); color: var(--text); transform: translateY(-1px); }
+.runtime-option.is-on { border-color: var(--hi); color: var(--text); box-shadow: inset 0 0 0 1px var(--hi); }
+.runtime-name { font-size: 0.88rem; font-weight: 600; }
+
+/* A runtime the host lacks is shown, not hidden — otherwise its absence is a
+   mystery rather than an answer. */
+.runtime-option.is-off { opacity: 0.36; cursor: not-allowed; border-style: dashed; }
+
+/* ── the resolved command ─────────────────────────────────────────────── */
+
+.command-preview {
+  padding: 13px 15px; border-radius: var(--r);
+  background: var(--bg); border: 1px solid var(--line-strong);
+}
+.command-line {
+  display: block; font-family: var(--mono); font-size: 0.82rem;
+  color: var(--text); word-break: break-all; line-height: 1.6;
+}
+.command-line::before { content: '$ '; color: var(--text-ghost); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-pick { cursor: pointer; font-family: var(--mono); font-size: 0.72rem; }
+.chip-pick:hover { border-color: var(--line-bright); color: var(--text); background: var(--surface-3); }
+
+/* ── packages ─────────────────────────────────────────────────────────── */
+
+.package-add { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.package-add .field { margin: 0; }
+
+.package-group {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 22px 8px;
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.11em;
+  font-weight: 600; color: var(--text-ghost);
+}
+
+.package-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 22px;
+  border-top: 1px solid var(--line);
+}
+.package-row:hover { background: var(--surface-2); }
+.package-row .ico { color: var(--text-faint); }
+.package-row .file-actions { margin-left: auto; }
+
+.manifest-preview {
+  margin: 0; padding: 14px 16px; border-radius: var(--r);
+  background: var(--bg); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 0.76rem; line-height: 1.7;
+  color: var(--text-dim); overflow-x: auto; max-height: 340px;
+}
+
+/* ── network ──────────────────────────────────────────────────────────── */
+
+.address-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.address {
+  flex: 1; min-width: 200px;
+  padding: 12px 15px; border-radius: var(--r);
+  background: var(--bg); border: 1px solid var(--line-strong);
+  font-family: var(--mono); font-size: 0.95rem; letter-spacing: -0.01em;
+  color: var(--text); user-select: all;
+}
+
+.snippet { position: relative; }
+.snippet pre {
+  margin: 0; padding: 14px 46px 14px 16px; border-radius: var(--r);
+  background: var(--bg); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 0.78rem; line-height: 1.75;
+  color: var(--text-dim); overflow-x: auto;
+}
+.snippet .icon-btn { position: absolute; top: 9px; right: 9px; }
+
+/* ── live metric readouts ─────────────────────────────────────────────── */
+
+.chart-host { min-height: 160px; }
+
+/* The current value is the number people actually look for, so it is set
+   large and the averages sit under it rather than beside the title. */
+.metric-readout { display: grid; justify-items: end; gap: 2px; }
+.metric-now {
+  font-family: var(--mono); font-size: 1.15rem; font-weight: 500;
+  letter-spacing: -0.02em; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}

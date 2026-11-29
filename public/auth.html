@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · TimTech</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 100'%3E%3Cpath fill='%23fff' d='M0 0h67v15H16C7.5 15 1.5 8.7 0 1.6Z'/%3E%3Cpath fill='%23fff' d='M64 0h52v11.5C113.5 26 105 34 94 34h-8.5V16H64V0Z'/%3E%3Cpath fill='%23fff' d='M22 22h30v20h-8C34 42 25.5 34.5 23 25.5L22 22Z'/%3E%3Cpath fill='%23fff' d='M68 22h30l-1 3.5C94.5 34.5 86 42 76 42h-8V22Z'/%3E%3Cpath fill='%23fff' d='M43 16h9v62l-4.5 7-4.5-7V16Z'/%3E%3Cpath fill='%23fff' d='M68 16h9v62l-4.5 7L68 78V16Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/css/theme.css">
+<link rel="stylesheet" href="/assets/css/landing.css">
+<style>
+  :root {
+    --auth-orbit: rgba(127, 255, 218, 0.08);
+    --auth-glow: rgba(183, 117, 255, 0.1);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--page);
+  }
+
+  .auth-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(circle at 76% 16%, var(--auth-glow), transparent 22%),
+      radial-gradient(circle at 28% 80%, var(--auth-orbit), transparent 30%),
+      var(--page);
+  }
+
+  @media (min-width: 940px) { .auth-shell { grid-template-columns: 1fr 1.05fr; } }
+
+  .auth-shell::before {
+    content: "";
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    left: -180px;
+    top: -130px;
+    border: 1px solid var(--line-strong);
+    box-shadow: inset 0 0 0 42px rgba(142, 215, 229, 0.03), 0 0 60px var(--auth-orbit);
+    filter: blur(.2px);
+    opacity: 0.98;
+    animation: authOrbit 12s linear infinite;
+  }
+
+  .auth-shell::after {
+    content: "";
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    right: -130px;
+    bottom: -130px;
+    border: 1px dashed var(--line-strong);
+    box-shadow: 0 0 50px var(--auth-glow);
+    animation: authOrbit 16s linear infinite reverse;
+  }
+
+  .auth-aside {
+    display: none; padding: clamp(34px, 5vw, 60px);
+    border-right: 1px solid var(--line);
+    background: linear-gradient(160deg, rgba(255,255,255,.05), transparent 55%);
+    align-content: space-between;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+  /* The node field is mounted into the rail; its own content stays on top.
+     The canvas needs its absolute positioning restated here, because this
+     block is loaded after landing.css and would otherwise win. */
+  .auth-aside > * { position: relative; z-index: 1; }
+  .auth-aside .bg-field { position: absolute; inset: 0; z-index: 0; }
+  @media (min-width: 940px) { .auth-aside { display: grid; } }
+
+  .auth-main { display: grid; place-items: center; padding: 28px var(--gutter) 46px; position: relative; z-index: 1; }
+  .auth-card { width: min(430px, 100%); display: grid; gap: 20px; position: relative; }
+  .auth-card::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 22px;
+    border: 1px solid var(--line-strong);
+    transform: scale(0.98);
+    opacity: 0;
+    transition: opacity 260ms ease, transform 340ms ease;
+  }
+
+  .auth-shell.register-mode .auth-card::before,
+  .auth-shell.login-mode .auth-card::before {
+    opacity: 0.9;
+    transform: scale(1.02);
+  }
+
+  .auth-card.switching {
+    animation: cardSwitch 380ms ease;
+  }
+
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+
+  .sell { display: grid; gap: 16px; align-content: center; max-width: 30ch; }
+  .sell-item { display: flex; gap: 12px; align-items: flex-start; }
+  .sell-item .ico {
+    width: 36px; height: 36px; border-radius: 11px; flex: none; display: grid; place-items: center;
+    border: 1px solid var(--line-strong); color: var(--text);
+  }
+  .plan-preview { border: 1px solid var(--line-strong); background: var(--surface-2); }
+
+  @keyframes authOrbit {
+    50% { transform: translate(24px, 28px) scale(1.03); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+
+  @keyframes cardSwitch {
+    0% { transform: translateY(0) scale(1); filter: blur(0); opacity: 1; }
+    50% { transform: translateY(-4px) scale(1.015); filter: blur(.5px); opacity: .92; }
+    100% { transform: translateY(0) scale(1); filter: blur(0); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="auth-shell">
+  <!-- Reassurance rail: why you're handing over an email at all. -->
+  <aside class="auth-aside" id="authAside">
+    <a class="brand" href="/"><span data-logo="24"></span><span class="brand-name">TimTech</span></a>
+
+    <div class="sell">
+      <h2 style="font-size:1.6rem">Your bot, online in about a minute.</h2>
+      <div class="sell-item">
+        <span class="ico" data-icon="upload" data-size="17"></span>
+        <div><b>Upload and go</b><p class="small dim">Drop a ZIP of your bot. We unpack, install and start it.</p></div>
+      </div>
+      <div class="sell-item">
+        <span class="ico" data-icon="restart" data-size="17"></span>
+        <div><b>Stays up on its own</b><p class="small dim">Crashes are retried with smart backoff.</p></div>
+      </div>
+      <div class="sell-item">
+        <span class="ico" data-icon="card" data-size="17"></span>
+        <div><b>Pay how you pay</b><p class="small dim">Mobile money or card, priced in your currency.</p></div>
+      </div>
+    </div>
+
+    <p class="tiny faint">Payments secured by Paystack · Settled in GHS</p>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card" id="authCard">
+      <a class="brand" href="/" style="justify-self:center"><span data-logo="26"></span><span class="brand-name">TimTech</span></a>
+
+      <div class="segmented auth-tabs" id="authTabs" role="tablist">
+        <button type="button" role="tab" data-mode="login" aria-selected="true">Sign in</button>
+        <button type="button" role="tab" data-mode="register" aria-selected="false">Create account</button>
+      </div>
+
+      <div id="planPreview"></div>
+      <div id="authNotice"></div>
+
+      <form class="card card-pad-lg stack" id="authForm" novalidate>
+        <div>
+          <h3 id="formTitle">Welcome back</h3>
+          <p class="small dim" id="formSubtitle" style="margin-top:5px">Sign in to manage your bots.</p>
+        </div>
+
+        <div class="field" id="nameField" hidden>
+          <label class="label" for="name">Your name</label>
+          <input class="input" id="name" name="name" autocomplete="name" placeholder="Your name">
+        </div>
+
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+
+        <div class="field" id="phoneField" hidden>
+          <label class="label" for="phone">Phone <span class="faint">(optional)</span></label>
+          <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+233 24 000 0000">
+          <span class="hint">Used only for payment receipts and support.</span>
+        </div>
+
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+          <span class="hint" id="passwordHint" hidden>At least 8 characters.</span>
+        </div>
+
+        <button class="btn btn-primary btn-block btn-lg" type="submit" id="submitBtn">Sign in</button>
+
+        <p class="tiny faint center" id="switchHint"></p>
+      </form>
+
+      <p class="tiny faint center">
+        By continuing you agree to keep your bots legal and your tokens to yourself.
+      </p>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="/assets/js/auth.js"></script>
+</body>
+</html>

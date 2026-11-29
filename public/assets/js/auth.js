@@ -11,9 +11,12 @@ const aside = $('#authAside');
 if (aside && shouldAnimate()) signalField(aside, { opacity: 0.4 });
 
 const params = new URLSearchParams(location.search);
+const site = await api.get('/site').catch(() => ({}));
+const privateMode = Boolean(site.privateMode);
 
 // Already signed in? Straight through.
 if (session.isSignedIn && !params.has('expired')) location.replace('/app');
+if (privateMode && location.pathname.includes('register')) location.replace('/login');
 
 /* The plan someone clicked on the pricing table follows them through signup. */
 const intent = {
@@ -21,7 +24,7 @@ const intent = {
   cycle: params.get('cycle') || 'monthly',
 };
 
-let mode = location.pathname.includes('register') || params.has('plan') ? 'register' : 'login';
+let mode = !privateMode && (location.pathname.includes('register') || params.has('plan')) ? 'register' : 'login';
 
 const form = $('#authForm');
 const notice = $('#authNotice');
@@ -45,6 +48,7 @@ const COPY = {
 
 function render() {
   const copy = COPY[mode];
+  $('#authTabs').hidden = privateMode;
   $('#formTitle').textContent = copy.title;
   $('#formSubtitle').textContent = copy.subtitle;
   $('#submitBtn').textContent = copy.submit;
@@ -57,16 +61,23 @@ function render() {
 
   $$('#authTabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
 
-  const [lead, action, target] = copy.switch;
-  $('#switchHint').replaceChildren(
-    document.createTextNode(`${lead} `),
-    el('a', { href: '#', style: { color: 'var(--hi)', fontWeight: '600' }, onclick: (e) => { e.preventDefault(); switchTo(target); } }, action),
-  );
+  const switchHint = $('#switchHint');
+  switchHint.hidden = privateMode;
+  if (privateMode) {
+    switchHint.replaceChildren();
+  } else {
+    const [lead, action, target] = copy.switch;
+    switchHint.replaceChildren(
+      document.createTextNode(`${lead} `),
+      el('a', { href: '#', style: { color: 'var(--hi)', fontWeight: '600' }, onclick: (e) => { e.preventDefault(); switchTo(target); } }, action),
+    );
+  }
 
   document.title = `${mode === 'login' ? 'Sign in' : 'Create account'} · TimTech`;
 }
 
 function switchTo(next) {
+  if (privateMode) return;
   const card = $('#authCard');
   if (card) card.classList.remove('switching');
 
@@ -102,9 +113,17 @@ function showNotice(message, kind = 'error', glyph = 'alert') {
 
 if (params.has('expired')) showNotice('Your session expired. Sign in again to pick up where you left off.', 'warn', 'hourglass');
 
+if (privateMode) {
+  const title = $('#authAside h2');
+  if (title) title.textContent = 'Your private bot dashboard.';
+  $('#authAside .sell-item:last-child')?.remove();
+  const note = $('#authAside > p.tiny.faint');
+  if (note) note.textContent = 'Single-admin access · Private bot dashboard';
+}
+
 /* ── the plan the visitor picked, echoed back so it feels continuous ───── */
 
-if (intent.plan) {
+if (intent.plan && !privateMode) {
   api.get('/billing/plans').then(({ plans, cycles }) => {
     const plan = plans.find((p) => p.id === intent.plan);
     if (!plan) return;

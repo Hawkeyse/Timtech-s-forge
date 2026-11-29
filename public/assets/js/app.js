@@ -86,6 +86,7 @@ async function renderRoute() {
   const { path, query } = parseHash();
   const { route, params } = matchRoute(path);
 
+  if (store.site?.privateMode && ['/billing', '/admin'].includes(route.path)) return navigate('/');
   if (route.adminOnly && store.user?.role !== 'admin') return navigate('/');
 
   $('#pageTitle').textContent = route.title;
@@ -129,13 +130,14 @@ async function renderRoute() {
 
 function renderChrome() {
   const nav = clear($('#sideNav'));
+  const privateMode = Boolean(store.site?.privateMode);
 
   nav.append(el('div.side-section', {}, 'Workspace'));
-  for (const route of ROUTES.filter((r) => r.nav === 'main')) {
+  for (const route of ROUTES.filter((r) => r.nav === 'main' && !(privateMode && r.path === '/billing'))) {
     nav.append(navLink(route));
   }
 
-  if (store.user?.role === 'admin') {
+  if (store.user?.role === 'admin' && !privateMode) {
     nav.append(el('div.side-section', {}, 'Staff'));
     for (const route of ROUTES.filter((r) => r.nav === 'admin')) nav.append(navLink(route));
   }
@@ -167,6 +169,7 @@ function markActiveNav(path) {
 
 function renderPlanCard() {
   const host = $('#planCard');
+  if (store.site?.privateMode) return host.replaceChildren();
   const account = store.account;
   if (!account) return host.replaceChildren();
 
@@ -284,7 +287,7 @@ $('#burger').addEventListener('click', () => {
 $('#signOut').addEventListener('click', () => {
   realtime.disconnect();
   session.clear();
-  location.replace('/');
+  location.replace(store.site?.privateMode ? '/login' : '/');
 });
 
 addEventListener('hashchange', renderRoute);
@@ -298,13 +301,17 @@ realtime.on('event', ({ icon, message, type }) => {
 
 (async function boot() {
   try {
+    store.site = await api.get('/site');
+  } catch {
+    store.site = { privateMode: false };
+  }
+
+  try {
     await refreshMe();
   } catch {
     session.clear();
     return location.replace('/login');
   }
-
-  api.get('/site').then((site) => { store.site = site; }).catch(() => {});
 
   realtime.connect();
   await renderRoute();

@@ -23,9 +23,11 @@ const { register } = await import('../services/auth.service.js');
 const { settleInvoice } = await import('../services/billing.service.js');
 const { id: newId } = await import('../lib/ids.js');
 
-const existing = one(`SELECT id, email FROM users WHERE role = 'admin' LIMIT 1`);
+const adminEmail = config.admin.email.trim().toLowerCase();
+const existing = one(`SELECT id, email, role FROM users WHERE email = ?`, adminEmail);
 
 if (existing) {
+  if (existing.role !== 'admin') run(`UPDATE users SET role = 'admin' WHERE id = ?`, existing.id);
   console.log(`Admin already exists — ${existing.email}`);
 } else {
   const { user } = await register({

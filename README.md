@@ -11,7 +11,13 @@ npm run setup             # creates your admin account
 npm start                 # → http://localhost:3000
 ```
 
-Add `--demo` for a sample customer to click around with:
+Personal mode is on by default: only the seeded admin can sign in, registration,
+billing, and admin-sales APIs are disabled, and bots get a personal allowance
+(512 MB memory budget and 1 GB workspace per bot). Use `RUNTIME=docker` for
+hard per-bot memory/CPU isolation. Set `PRIVATE_MODE=false` in `.env` only if
+you intend to run a multi-account hosting service.
+
+For a public demo, set `PRIVATE_MODE=false` before creating sample data:
 `node src/db/seed.js --demo` → `kwame@example.com` / `Password123!`
 
 ---

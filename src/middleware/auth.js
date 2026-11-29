@@ -2,6 +2,7 @@ import { one, run } from '../db/index.js';
 import { verifyToken } from '../lib/jwt.js';
 import { unauthorized, forbidden } from '../lib/errors.js';
 import { publicUser } from '../services/auth.service.js';
+import config from '../config.js';
 
 /** Attaches req.user when a valid bearer token is present. */
 export function authenticate(req, _res, next) {
@@ -14,6 +15,9 @@ export function authenticate(req, _res, next) {
 
   const user = one(`SELECT * FROM users WHERE id = ?`, claims.sub);
   if (!user) return next(unauthorized('Your session expired. Please sign in again.'));
+  if (config.privateMode && (
+    user.role !== 'admin' || user.email !== config.admin.email.trim().toLowerCase()
+  )) return next(unauthorized());
   if (user.status === 'suspended') return next(forbidden('This account is suspended.'));
 
   req.user = publicUser(user);

@@ -38,6 +38,15 @@ app.use((req, res, next) => (isUpload(req) ? next() : express.json({
 
 app.use('/api', rateLimit({ windowMs: 60_000, max: 300 }), api);
 
+app.get('/', (_req, res, next) => {
+  if (config.privateMode) return res.redirect('/login');
+  next();
+});
+app.get('/index.html', (_req, res, next) => {
+  if (config.privateMode) return res.redirect('/login');
+  next();
+});
+
 app.use(express.static(path.join(config.root, 'public'), {
   maxAge: config.isProd ? '1h' : 0,
   extensions: ['html'],
@@ -45,7 +54,10 @@ app.use(express.static(path.join(config.root, 'public'), {
 
 // Friendly URLs for the two entry points.
 app.get('/app', (_req, res) => res.sendFile(path.join(config.root, 'public', 'app.html')));
-app.get(['/login', '/register'], (_req, res) => res.sendFile(path.join(config.root, 'public', 'auth.html')));
+app.get(['/login', '/register'], (req, res) => {
+  if (config.privateMode && req.path === '/register') return res.redirect('/login');
+  res.sendFile(path.join(config.root, 'public', 'auth.html'));
+});
 
 app.use(notFoundHandler);
 app.use((req, res) => res.sendFile(path.join(config.root, 'public', 'index.html')));
@@ -79,12 +91,16 @@ async function main() {
     .catch((err) => log.warn(`workspace sweep: ${err.message}`));
 
   await supervisor.boot();
-  startBillingSweep();
+  if (!config.privateMode) startBillingSweep();
 
   server.listen(config.port, () => {
     log.info(`TimTech 🚀 ${config.publicUrl}`);
     log.info(`   dashboard  ${config.publicUrl}/app`);
-    log.info(`   payments   ${config.paystack.enabled ? 'Paystack (live)' : 'mock gateway — set PAYSTACK_SECRET_KEY for real payments'}`);
+    if (config.privateMode) {
+      log.info('   mode       private single-admin');
+    } else {
+      log.info(`   payments   ${config.paystack.enabled ? 'Paystack (live)' : 'mock gateway — set PAYSTACK_SECRET_KEY for real payments'}`);
+    }
   });
 }
 

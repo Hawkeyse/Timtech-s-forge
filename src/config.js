@@ -11,6 +11,7 @@ export const config = {
   root,
   env: process.env.NODE_ENV || 'development',
   isProd: process.env.NODE_ENV === 'production',
+  privateMode: bool(process.env.PRIVATE_MODE, true),
   port: int(process.env.PORT, 3000),
   publicUrl: process.env.PUBLIC_URL || `http://localhost:${int(process.env.PORT, 3000)}`,
 

@@ -11,6 +11,15 @@ import { currencies, BASE } from '../currency.js';
 
 const log = createLogger('billing');
 
+const PERSONAL_PLAN = {
+  id: 'personal',
+  name: 'Personal',
+  icon: 'bot',
+  tier: 0,
+  kind: 'personal',
+  limits: { ramMb: 512, cpu: 1, diskMb: 1024, backups: false, priority: false },
+};
+
 // ── plan catalogue for the client ──────────────────────────────────────────
 
 export function catalogue() {
@@ -47,10 +56,22 @@ export function activeSubscriptionForBot(botId) {
 }
 
 /** The plan a bot is running under, or null when nobody has paid for it. */
-export const planOfBot = (botId) => getPlan(activeSubscriptionForBot(botId)?.plan_id);
+export const planOfBot = (botId) =>
+  config.privateMode ? PERSONAL_PLAN : getPlan(activeSubscriptionForBot(botId)?.plan_id);
 
 /** One bot's plan, limits and renewal date, in the shape the dashboard renders. */
 export function botEntitlement(botId) {
+  if (config.privateMode) {
+    return {
+      active: true,
+      plan: { id: PERSONAL_PLAN.id, name: PERSONAL_PLAN.name, icon: PERSONAL_PLAN.icon, tier: PERSONAL_PLAN.tier, kind: PERSONAL_PLAN.kind },
+      subscription: null,
+      limits: PERSONAL_PLAN.limits,
+      canPickBotIcon: true,
+      daysLeft: null,
+    };
+  }
+
   const sub = activeSubscriptionForBot(botId);
   const plan = getPlan(sub?.plan_id);
 
@@ -89,7 +110,7 @@ export function accountSummary(userId) {
     expiringSoon: expiringSoon.length,
     // The soonest renewal is the one worth putting in front of somebody.
     nextRenewal: paid
-      .map((e) => e.subscription.expires_at)
+      .map((e) => e.subscription?.expires_at)
       .filter(Boolean)
       .sort((a, b) => a - b)[0] ?? null,
     monthlySpend: paid.reduce((sum, e) => sum + (getPlan(e.plan.id)?.prices.monthly ?? 0), 0),

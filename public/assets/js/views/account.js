@@ -6,6 +6,7 @@ import { sectionHead, tile } from './components.js';
 
 export default async function accountView(ctx) {
   const { user, account } = await api.get('/auth/me');
+  const personalMode = Boolean(ctx.store.site?.privateMode);
 
   /* ── profile ── */
 
@@ -22,7 +23,7 @@ export default async function accountView(ctx) {
     try {
       const result = await api.patch('/auth/me', {
         name: nameInput.value.trim(),
-        phone: phoneInput.value.trim() || null,
+        phone: personalMode ? undefined : phoneInput.value.trim() || null,
         avatar: avatar.value(),
       });
       session.save({ user: result.user });
@@ -56,8 +57,10 @@ export default async function accountView(ctx) {
 
     el('div.tiles', {},
       tile('Member since', dateOf(user.created_at), '', 'clock'),
-      tile('Bots', `${account.bots}`, account.unpaid ? `${account.unpaid} without a plan` : 'all on a plan', 'bot'),
-      tile('Monthly spend', cedis(account.monthlySpend), `${account.paid} active plan${account.paid === 1 ? '' : 's'}`, 'card'),
+      tile('Bots', `${account.bots}`, personalMode ? 'personal bots' : account.unpaid ? `${account.unpaid} without a plan` : 'all on a plan', 'bot'),
+      personalMode
+        ? tile('Billing', 'Off', 'private instance', 'lock')
+        : tile('Monthly spend', cedis(account.monthlySpend), `${account.paid} active plan${account.paid === 1 ? '' : 's'}`, 'card'),
       tile('Connection', realtime.online ? 'Live' : 'Offline', 'realtime log stream', realtime.online ? 'wifi' : 'ban'),
     ),
 
@@ -71,7 +74,7 @@ export default async function accountView(ctx) {
             el('input.input', { value: user.email, disabled: true }),
             el('span.hint', {}, 'Contact support if you need to change this.'),
           ),
-          el('div.field', {}, el('span.label', {}, 'Phone'), phoneInput,
+          !personalMode && el('div.field', {}, el('span.label', {}, 'Phone'), phoneInput,
             el('span.hint', {}, 'Only used for payment receipts and support.')),
           el('div.field', {}, el('span.label', {}, 'Avatar'), avatar.node),
           el('button.btn.btn-primary', { onclick: saveProfile, style: { justifySelf: 'start' } },
@@ -92,7 +95,7 @@ export default async function accountView(ctx) {
       ),
     ),
 
-    el('div.card', {},
+    !personalMode && el('div.card', {},
       el('h3.card-title', { style: { marginBottom: '9px' } }, icon('headset', { size: 16 }), 'Need a hand?'),
       el('p.small.dim', { style: { marginBottom: '14px' } },
         'Stuck on a deploy, a payment, or a bot that will not behave? Reach out — we answer in plain language.'),
@@ -116,7 +119,7 @@ export default async function accountView(ctx) {
       el('p.small.dim', { style: { marginBottom: '14px' } },
         'Your bots keep running — signing out only ends this browser session.'),
       el('button.btn.btn-danger', {
-        onclick: () => { realtime.disconnect(); session.clear(); location.replace('/'); },
+        onclick: () => { realtime.disconnect(); session.clear(); location.replace(personalMode ? '/login' : '/'); },
       }, icon('logout', { size: 15 }), 'Sign out'),
     ),
   );

@@ -8,6 +8,7 @@ import { openCreate } from './bots.js';
 export default async function overviewView(ctx) {
   const data = await api.get('/bots/overview');
   const { stats, account, bots } = data;
+  const personalMode = Boolean(ctx.store.site?.privateMode);
   const firstName = (ctx.store.user?.name || '').split(' ')[0] || 'there';
 
   const page = el('div.stack', { style: { gap: '22px' } });
@@ -15,19 +16,19 @@ export default async function overviewView(ctx) {
   page.append(sectionHead(
     `${greeting()}, ${firstName}`,
     account.bots
-      ? `${stats.running} of ${account.bots} bot${account.bots === 1 ? '' : 's'} running · ${cedis(account.monthlySpend)}/month`
+      ? `${stats.running} of ${account.bots} bot${account.bots === 1 ? '' : 's'} running${personalMode ? ' · Personal instance' : ` · ${cedis(account.monthlySpend)}/month`}`
       : 'Create your first bot and upload its code',
     el('button.btn.btn-primary', { onclick: () => openCreate(ctx) }, icon('plus', { size: 15 }), 'New bot'),
   ));
 
   /* ── the one thing that needs attention, if anything does ── */
 
-  if (account.unpaid) {
+  if (!personalMode && account.unpaid) {
     page.append(banner('ticket',
       `${account.unpaid} bot${account.unpaid === 1 ? '' : 's'} without a plan`,
       'Every bot is billed on its own, so you only pay for the size each one needs. Pick a plan and it comes online.',
       'See bots', () => ctx.navigate('/billing'), 'warn'));
-  } else if (account.expiringSoon) {
+  } else if (!personalMode && account.expiringSoon) {
     page.append(banner('hourglass',
       `${account.expiringSoon} plan${account.expiringSoon === 1 ? '' : 's'} expiring within 5 days`,
       'Renew now and the expiry date extends — nothing stops, nothing is lost.',
@@ -41,10 +42,12 @@ export default async function overviewView(ctx) {
   /* ── headline numbers ── */
 
   page.append(el('div.tiles', {},
-    tile('Bots', `${stats.total}`, stats.unpaid ? `${stats.unpaid} without a plan` : 'all on a plan', 'bot'),
+    tile('Bots', `${stats.total}`, personalMode ? 'personal bots' : stats.unpaid ? `${stats.unpaid} without a plan` : 'all on a plan', 'bot'),
     tile('Running', `${stats.running}`, stats.stopped ? `${stats.stopped} stopped` : 'all systems go', 'activity'),
     tile('Memory in use', `${stats.memMb} MB`, stats.memLimitMb ? `of ${stats.memLimitMb} MB allowed` : '—', 'memory'),
-    tile('Monthly spend', cedis(account.monthlySpend), `${account.paid} active plan${account.paid === 1 ? '' : 's'}`, 'card'),
+    personalMode
+      ? tile('Billing', 'Off', 'private instance', 'lock')
+      : tile('Monthly spend', cedis(account.monthlySpend), `${account.paid} active plan${account.paid === 1 ? '' : 's'}`, 'card'),
   ));
 
   /* ── bots at a glance ── */
@@ -52,7 +55,9 @@ export default async function overviewView(ctx) {
   const list = el('div.stack', { style: { gap: '10px' } });
   if (!bots.length) {
     list.append(empty('rocket', 'Nothing hosted yet',
-      'Create a bot, upload your code as a ZIP, and watch it come online.',
+      personalMode
+        ? 'Create a bot, upload its code as a ZIP, and run it on this personal instance.'
+        : 'Create a bot, upload your code as a ZIP, and watch it come online.',
       el('button.btn.btn-primary', { onclick: () => openCreate(ctx) }, icon('plus', { size: 15 }), 'Create your first bot')));
   } else {
     for (const bot of bots.slice(0, 6)) list.append(botRow(bot, ctx));
@@ -120,7 +125,9 @@ const quickStart = (ctx) =>
     el('div.stack', { style: { gap: '11px' } },
       step('1', 'upload', 'Upload your bot', 'Drop a ZIP on the Files tab — we unpack and install it.'),
       step('2', 'key', 'Add your token', 'Environment tab — paste your whole .env if you like.'),
-      step('3', 'ticket', 'Pick a plan, press play', 'Each bot has its own plan, so size them separately.'),
+      ctx.store.site?.privateMode
+        ? step('3', 'play', 'Press play', 'Your bots run on this private instance.')
+        : step('3', 'ticket', 'Pick a plan, press play', 'Each bot has its own plan, so size them separately.'),
       el('button.btn.btn-ghost.btn-block', { onclick: () => openCreate(ctx), style: { marginTop: '4px' } },
         icon('plus', { size: 15 }), 'New bot'),
     ),
@@ -136,6 +143,18 @@ const step = (n, glyph, title, body) =>
   );
 
 function accountCard(account, ctx) {
+  if (ctx.store.site?.privateMode) {
+    return el('div.card', {},
+      el('h3.card-title', { style: { marginBottom: '13px' } }, icon('lock', { size: 16 }), 'Personal instance'),
+      el('p.small.dim', {},
+        'Only the configured admin account can sign in. Bots run on this server with no customer accounts or billing.'),
+      el('div.row-between', { style: { marginTop: '14px' } },
+        el('span.small.dim', {}, 'Bots managed'),
+        el('span.small.strong', {}, `${account.bots}`),
+      ),
+    );
+  }
+
   if (!account.bots) {
     return el('div.card', {},
       el('h3.card-title', { style: { marginBottom: '13px' } }, icon('ticket', { size: 16 }), 'Billing'),

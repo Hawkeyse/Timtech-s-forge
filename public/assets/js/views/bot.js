@@ -26,6 +26,8 @@ const TABS = [
 
 export default async function botDetailView(ctx) {
   const botId = ctx.params.id;
+  const personalMode = Boolean(ctx.store.site?.privateMode);
+  const visibleTabs = personalMode ? TABS.filter((t) => t.id !== 'plan') : TABS;
   let detail = await api.get(`/bots/${botId}`);
   let bot = detail.bot;
 
@@ -33,7 +35,7 @@ export default async function botDetailView(ctx) {
   // is the tab it opens on; one with no code opens on Files.
   const landing = !bot.entitlement.active ? 'plan' : bot.hasCode ? 'console' : 'files';
   let tab = ctx.query.get('tab') || landing;
-  if (!TABS.some((t) => t.id === tab)) tab = landing;
+  if (!visibleTabs.some((t) => t.id === tab)) tab = landing;
 
   const headerSlot = el('div.detail-head');
   const noticeSlot = el('div');
@@ -70,7 +72,9 @@ export default async function botDetailView(ctx) {
           el('span.bot-meta-dot'),
           el('span', {}, bot.stack === 'python' ? 'Python' : 'Node'),
           el('span.bot-meta-dot'),
-          ent.active
+          personalMode
+            ? el('span.row-tight', {}, icon('bot', { size: 13 }), 'Personal')
+            : ent.active
             ? el('a.row-tight', { href: `#/bots/${botId}?tab=plan` }, icon(ent.plan.icon, { size: 13 }), ent.plan.name)
             : el('a.row-tight', { href: `#/bots/${botId}?tab=plan` }, icon('ticket', { size: 13 }), 'no plan'),
           el('span.bot-meta-dot'),
@@ -196,7 +200,7 @@ export default async function botDetailView(ctx) {
     }
   }
 
-  for (const t of TABS) {
+  for (const t of visibleTabs) {
     tabBar.append(el('button.tab', {
       type: 'button', role: 'tab', dataset: { tab: t.id },
       'aria-selected': String(t.id === tab),

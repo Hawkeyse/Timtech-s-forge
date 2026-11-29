@@ -17,6 +17,7 @@ export { PLATFORMS };
 
 export default async function botsView(ctx) {
   const { bots } = await api.get('/bots');
+  const personalMode = Boolean(ctx.store.site?.privateMode);
 
   const running = bots.filter((b) => b.status === 'running').length;
   const unpaid = bots.filter((b) => !b.entitlement.active).length;
@@ -26,7 +27,7 @@ export default async function botsView(ctx) {
     sectionHead(
       'My bots',
       bots.length
-        ? `${running} of ${bots.length} running${unpaid ? ` · ${unpaid} waiting for a plan` : ''}`
+        ? `${running} of ${bots.length} running${personalMode ? ' · Personal instance' : unpaid ? ` · ${unpaid} waiting for a plan` : ''}`
         : 'Nothing hosted yet',
       el('button.btn.btn-primary', { onclick: () => openCreate(ctx) }, icon('plus', { size: 15 }), 'New bot'),
     ),
@@ -36,7 +37,9 @@ export default async function botsView(ctx) {
   if (!bots.length) {
     grid.append(el('div.card.card-pad-lg', { style: { gridColumn: '1/-1' } },
       empty('bot', 'No bots yet',
-        'Create one, upload your code as a ZIP, pick a plan, and press play.',
+        personalMode
+          ? 'Create a bot, upload your code as a ZIP, and press play.'
+          : 'Create one, upload your code as a ZIP, pick a plan, and press play.',
         el('button.btn.btn-primary', { onclick: () => openCreate(ctx) }, icon('plus', { size: 15 }), 'Create your first bot')),
     ));
     return page;

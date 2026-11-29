@@ -4,6 +4,7 @@ import { hashPassword, verifyPassword } from '../lib/crypto.js';
 import { signToken } from '../lib/jwt.js';
 import { conflict, unauthorized, forbidden } from '../lib/errors.js';
 import { USER_AVATAR_IDS, DEFAULT_USER_AVATAR, isUserAvatar } from '../avatars.js';
+import config from '../config.js';
 
 export const publicUser = (u) => ({
   id: u.id,
@@ -53,6 +54,11 @@ export async function login({ email, password }) {
   const user = one(`SELECT * FROM users WHERE email = ?`, email.trim().toLowerCase());
   // Same message either way — never confirm which emails exist.
   if (!user || !(await verifyPassword(password, user.password_hash))) {
+    throw unauthorized('Email or password is incorrect.');
+  }
+  if (config.privateMode && (
+    user.role !== 'admin' || user.email !== config.admin.email.trim().toLowerCase()
+  )) {
     throw unauthorized('Email or password is incorrect.');
   }
   if (user.status === 'suspended') {

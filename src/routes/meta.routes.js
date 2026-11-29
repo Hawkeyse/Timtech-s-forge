@@ -25,6 +25,7 @@ router.get('/site', (req, res) => {
     currencies: currencies(),
     support: config.support,
     platforms: PLATFORMS,
+    privateMode: config.privateMode,
     runtime: { driver: supervisor.driver.id, isolation: supervisor.driver.isolation },
   });
 });

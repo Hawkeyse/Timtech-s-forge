@@ -2,11 +2,12 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { validate } from '../lib/validate.js';
 import { USER_AVATAR_IDS } from '../avatars.js';
-import { wrap } from '../lib/errors.js';
+import { forbidden, wrap } from '../lib/errors.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { authenticate, audit } from '../middleware/auth.js';
 import * as auth from '../services/auth.service.js';
 import { accountSummary } from '../services/billing.service.js';
+import config from '../config.js';
 
 const router = Router();
 
@@ -30,7 +31,10 @@ const authLimit = rateLimit({
   message: 'Too many attempts. Give it ten minutes, then try again.',
 });
 
-router.post('/register', authLimit, validate(registerSchema), audit('auth.register'), wrap(async (req, res) => {
+router.post('/register', authLimit, (_req, _res, next) => {
+  if (config.privateMode) return next(forbidden('Registration is disabled on this personal instance.'));
+  next();
+}, validate(registerSchema), audit('auth.register'), wrap(async (req, res) => {
   res.status(201).json(await auth.register(req.body));
 }));
 

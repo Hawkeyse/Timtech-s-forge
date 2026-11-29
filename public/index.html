@@ -35,10 +35,10 @@
       <button class="btn btn-ghost btn-icon nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false">
         <span data-icon="menu" data-size="18"></span>
       </button>
-      <a class="btn btn-ghost btn-sm" href="/login" data-auth="out">Sign in</a>
-      <a class="btn btn-primary btn-sm" href="/register" data-auth="out">Get started</a>
-      <a class="btn btn-primary btn-sm hidden" href="/app" data-auth="in">
-        Dashboard <span data-icon="arrowRight" data-size="15"></span>
+      <a class="btn btn-ghost btn-sm" href="#dashboard-setup" data-auth="out">Dashboard info</a>
+      <a class="btn btn-primary btn-sm" href="#dashboard-setup" data-auth="out">Get started</a>
+      <a class="btn btn-primary btn-sm hidden" href="#dashboard-setup" data-auth="in">
+        Dashboard setup <span data-icon="arrowRight" data-size="15"></span>
       </a>
     </div>
   </div>
@@ -63,8 +63,8 @@
       </p>
 
       <div class="hero-cta rise rise-3">
-        <a class="btn btn-primary btn-lg" href="/register">
-          <span data-icon="rocket" data-size="17"></span> Start hosting
+        <a class="btn btn-primary btn-lg" href="#dashboard-setup">
+          <span data-icon="rocket" data-size="17"></span> Dashboard setup
         </a>
         <a class="btn btn-ghost btn-lg" href="#pricing">See pricing</a>
       </div>
@@ -93,6 +93,24 @@
          what a visitor sees if WebGL is unavailable or motion is reduced. -->
     <div class="hero-mark rise rise-3" id="heroMark" aria-hidden="true">
       <span class="hero-mark-flat" data-logo="132"></span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="dashboard-setup">
+  <div class="wrap">
+    <div class="cta-panel">
+      <span class="eyebrow">Private dashboard</span>
+      <h2>This Vercel page doesn't run your dashboard</h2>
+      <p class="lead" style="max-width:58ch">
+        Vercel serves this static page only. The private dashboard, API, database, and always-on bots
+        need to run on a persistent machine.
+      </p>
+      <p class="small dim" style="max-width:65ch">
+        To use it on the computer running TimTech, start the app with <code>npm start</code> and open
+        <code>http://localhost:3000/login</code>. To access it remotely or keep bots online, the app
+        needs a separate persistent host.
+      </p>
     </div>
   </div>
 </section>
@@ -317,8 +335,8 @@
       <h2>Get your bot online tonight</h2>
       <p class="lead" style="max-width:46ch">Try everything for a week for ₵10. If it's not for you, walk away — no card stored, nothing to cancel.</p>
       <div class="hero-cta" style="justify-content:center">
-        <a class="btn btn-primary btn-lg" href="/register">
-          <span data-icon="ticket" data-size="17"></span> Start the trial
+        <a class="btn btn-primary btn-lg" href="#dashboard-setup">
+          <span data-icon="ticket" data-size="17"></span> Dashboard setup
         </a>
         <a class="btn btn-ghost btn-lg" href="#pricing">Compare plans</a>
       </div>
@@ -344,7 +362,7 @@
         <a href="#platform">Platform</a>
         <a href="#pricing">Pricing</a>
         <a href="#how">How it works</a>
-        <a href="/app">Dashboard</a>
+        <a href="#dashboard-setup">Dashboard setup</a>
       </div>
       <div class="footer-col">
         <h4>Support</h4>
@@ -355,8 +373,8 @@
       </div>
       <div class="footer-col">
         <h4>Account</h4>
-        <a href="/login">Sign in</a>
-        <a href="/register">Create account</a>
+        <a href="#dashboard-setup">Dashboard info</a>
+        <a href="#dashboard-setup">Get started</a>
       </div>
     </div>
     <div class="footer-bottom">

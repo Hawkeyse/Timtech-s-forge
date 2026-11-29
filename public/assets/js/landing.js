@@ -187,8 +187,8 @@ function renderPlans() {
       ),
 
       el('a.btn.btn-block' + (plan.popular ? '' : '.btn-ghost'), {
-        href: `/register?plan=${plan.id}&cycle=${state.cycle}`,
-      }, plan.popular ? 'Get started' : `Choose ${plan.name}`),
+        href: '#dashboard-setup',
+      }, 'Dashboard setup'),
 
       el('ul.plan-features', {}, plan.features.map((f) =>
         el('li', {}, icon(f.icon, { size: 15 }), el('span', {}, f.text)),
@@ -207,8 +207,8 @@ function renderTrial() {
       el('p.small.dim', { style: { marginTop: '6px' } },
         'Full access for seven days: 1 bot, 512 MB RAM, live console and auto-restart. One per account, no card stored.'),
     ),
-    el('a.btn.btn-primary', { href: '/register?plan=trial&cycle=monthly' },
-      'Try it for a week', icon('arrowRight', { size: 15 })),
+    el('a.btn.btn-primary', { href: '#dashboard-setup' },
+      'Dashboard setup', icon('arrowRight', { size: 15 })),
   );
 }
 

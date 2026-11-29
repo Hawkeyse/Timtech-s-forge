@@ -165,7 +165,11 @@ each bot a TCP port. That rules out serverless hosts entirely.
 | Your own box / bare metal | ✅ | Same as a VPS. |
 | Google Cloud free `e2-micro` | ⚠️ | Free forever, but 1 GB RAM and US regions only. Enough to prove a deploy works, too small to host customers on. |
 | **Render / Koyeb free tiers** | ❌ | Scale-to-zero and an ephemeral filesystem. Bots die when the service sleeps, and `data/timtech.db` is gone on the next deploy. |
-| **Vercel, Netlify, Cloudflare Pages** | ❌ | Serverless. Functions are killed between requests, the filesystem is read-only, there are no WebSockets and no arbitrary ports. The landing page would render; nothing else would work, and the database would vanish on every request. |
+| **Vercel, Netlify, Cloudflare Pages** | ⚠️ | Can serve `public/` as a static landing page only. The API, login, database, WebSockets and bot processes need a separate persistent host. |
+
+For a static-only Vercel deployment, the included [`vercel.json`](vercel.json)
+publishes `public/` directly. This makes the marketing page available, but does
+not deploy the Express API or enable sign-in, dashboard, payments, or bot hosting.
 
 ### Docker (the quickest correct path)
 

@@ -5,7 +5,7 @@
   "description": "TimTech — bot hosting for Discord, WhatsApp & Telegram bots. Built for Ghana.",
   "type": "module",
   "main": "src/server.js",
-  "engines": { "node": ">=20" },
+  "engines": { "node": "22.x" },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
